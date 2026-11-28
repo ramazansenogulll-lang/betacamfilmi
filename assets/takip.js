@@ -10,6 +10,14 @@
     form: AW + '/0WbvCN7O8rcdEN37p_VE'
   };
 
+  function telefonCihazi() {
+    try {
+      if (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean') return navigator.userAgentData.mobile;
+    } catch (e) {}
+    var ua = navigator.userAgent || '';
+    return /iPhone|iPod/.test(ua) || (/Android/.test(ua) && /Mobile/.test(ua)) || /Windows Phone|IEMobile|Opera Mini/.test(ua);
+  }
+
   function gonder(tur, ga4Olay, ekstra) {
     if (typeof window.gtag !== 'function') return;
     var p = { transport_type: 'beacon' };
@@ -25,6 +33,12 @@
     if (a.hasAttribute('data-cf-trap') || /^cf_hp_/.test(a.id || '')) return;
     var h = a.getAttribute('href') || '';
     if (h.indexOf('tel:') === 0) {
+      // Yalnız cep telefonundaki tıklama arama başlatır: masaüstü/tablet tıklaması
+      // Ads dönüşümü sayılmaz, GA4'e ayrı (dönüşüm olmayan) olayla gider.
+      if (!telefonCihazi()) {
+        if (typeof window.gtag === 'function') window.gtag('event', 'arama_tiklama_masaustu', { link_url: h, transport_type: 'beacon' });
+        return;
+      }
       gonder('telefon', 'arama_tiklama', { link_url: h });
     } else if (/(^|\/\/)(wa\.me|api\.whatsapp\.com|web\.whatsapp\.com)/.test(h) || h.indexOf('whatsapp://') === 0) {
       gonder('whatsapp', 'whatsapp_tiklama', { link_url: h });
