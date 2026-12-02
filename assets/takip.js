@@ -78,6 +78,25 @@
       return;
     }
 
+    // Gelişmiş dönüşümler: formdaki e-posta / telefon / ad gtag'e verilir,
+    // Google bunları tarayıcıda SHA-256 ile karmalayıp gönderir.
+    if (typeof window.gtag === 'function') {
+      var ud = {};
+      var ep = deger('email').toLowerCase();
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ep)) ud.email = ep;
+      var tel = deger('phone').replace(/\D/g, '');
+      if (tel.indexOf('0090') === 0) tel = tel.slice(4);
+      else if (tel.indexOf('90') === 0 && tel.length === 12) tel = tel.slice(2);
+      if (tel.charAt(0) === '0') tel = tel.slice(1);
+      if (tel.length === 10) ud.phone_number = '+90' + tel;
+      var ad = deger('name').split(/\s+/).filter(Boolean);
+      if (ad.length) {
+        ud.address = { first_name: ad[0].toLocaleLowerCase('tr'), country: 'TR' };
+        if (ad.length > 1) ud.address.last_name = ad[ad.length - 1].toLocaleLowerCase('tr');
+      }
+      if (ud.email || ud.phone_number) window.gtag('set', 'user_data', ud);
+    }
+
     gonder('form', 'generate_lead', { form_name: 'iletisim_whatsapp' });
 
     var uyari = f.querySelector('[data-form-alert]');
